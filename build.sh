@@ -14,3 +14,5 @@ test -z $TOOLS && error "Expected TOOLS environment variable to be set!"
 ./create-directories.sh || error "Failed to create directories!"
 ./download-sources.sh || error "Failed to download sources!"
 ./tools-build.sh || error "Failed to build tools!"
+
+echo "Done!"
