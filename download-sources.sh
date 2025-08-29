@@ -5,10 +5,12 @@ MIRROR=https://mirror.koddos.net
 LFSPATH=lfs/lfs-packages
 PACKAGES=lfs-packages-$VERSION.tar
 
-mkdir -pv sources
-chmod -v a+wt sources
+test -z $SOURCES && exit 1
 
-pushd sources
+mkdir -pv $SOURCES
+chmod -v a+wt $SOURCES
+
+pushd $SOURCES
 
 if [ ! -f $PACKAGES ]; then
   wget $MIRROR/$LFSPATH/$PACKAGES || exit 1

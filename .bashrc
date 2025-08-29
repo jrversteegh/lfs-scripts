@@ -37,6 +37,8 @@ alias la='ls -lA'
 set +h
 umask 022
 LFS=/mnt/lfs
+SOURCES=$LFS/sources
+TOOLS=$LFS/tools
 SANDBOX=/mnt/sandbox
 LC_ALL=POSIX
 LFS_TGT=$(uname -m)-lfs-linux-gnu
@@ -45,4 +47,4 @@ if [ ! -L /bin ]; then PATH=/bin:$PATH; fi
 PATH=$SANDBOX/tools/bin:$PATH
 CONFIG_SITE=$LFS/usr/share/config.site
 MAKE_FLAGS=-j`nproc`
-export LFS LC_ALL LFS_TGT PATH CONFIG_SITE MAKE_FLAGS
+export LFS SOURCES TOOLS LC_ALL LFS_TGT PATH CONFIG_SITE MAKE_FLAGS
