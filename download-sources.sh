@@ -14,28 +14,40 @@ if [ ! -f $PACKAGES ]; then
   wget $MIRROR/$LFSPATH/$PACKAGES || exit 1
 fi
 
-tar -xf $PACKAGES || exit 2
+if [ ! -d $VERSION ]; then
+  tar -xf $PACKAGES || exit 2
+fi
 
-for f in $VERSION/*.gz; do
-  if [ ! -d `basename $f.gz` ]; then
-    tar -xf $f
-  fi
-done || exit 3
+unpack_sources() {
+  ext=$1
+  base=$2
+  for f in $VERSION/$base*$ext; do
+    dname=`basename $f .tar$ext`
+    if [ ! -d $dname ]; then
+      echo "$dname doesn't exist: unpacking"
+      if [ -z $base ]; then
+        tar -xf $f || exit 3
+      else
+        mkdir -p $base
+        tar -xf $f -C $base || exit 3
+      fi
+    fi
+  done
+}
 
-for f in $VERSION/*.xz; do
-  if [ ! -d `basename $f.xz` ]; then
-    tar -xf $f
-  fi
-done || exit 4
-
-for f in $VERSION/*.bz2; do
-  if [ ! -d `basename $f.bz2` ]; then
-    tar -xf $f
-  fi
-done || exit 5
+tzbase=`basename $VERSION/tzdata*.gz .tar.gz`
+unpack_sources .gz $tzbase
+unpack_sources .gz
+unpack_sources .xz
+unpack_sources .bz2
 
 for p in $VERSION/*.patch; do
-  patch < $p
-done || exit 6
+  echo "Applying $p"
+  pfile=`basename $p`
+  pkg=`echo $pfile | awk -F "-" '{ print $1 }'`
+  pushd $pkg*
+    patch -f -p0 < ../$p || patch -f -p1 < ../$p || patch -f -p2 < ../$p
+  popd
+done
 
 popd
