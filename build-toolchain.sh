@@ -106,6 +106,7 @@ fi
 # glibc
 if [ ! -f $LFS/usr/lib/libc.so ]; then
   enter_build && \
+  echo "rootsbindir=/usr/sbin" > configparms && \
   $SOURCES/glibc*/configure \
     --prefix=/usr \
     --host=$LFS_TGT \
