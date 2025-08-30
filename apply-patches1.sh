@@ -12,7 +12,7 @@ for p in $VERSION/glibc*.patch; do
   pushd $pkg*
     if [ ! -f .$pfile-applied ]; then
       echo "Applying $p"
-      patch -f -p0 < ../$p || patch -f -p1 < ../$p || patch -f -p2 < ../$p || exit 1
+      patch -Np1 -i ../$p || exit 1
       touch .$pfile-applied
     fi
   popd
