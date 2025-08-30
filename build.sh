@@ -10,9 +10,10 @@ test -z $LFS_TGT && error "Expected LFS_TGT environment variable to be set!"
 test -z $SOURCES && error "Expected SOURCES environment variable to be set!"
 test -z $TOOLS && error "Expected TOOLS environment variable to be set!"
 
-./version-check.sh | grep "ERROR" && error "Version check failed!"
+./check-versions.sh | grep "ERROR" && error "Version check failed!"
 ./create-directories.sh || error "Failed to create directories!"
 ./download-sources.sh || error "Failed to download sources!"
-./tools-build.sh || error "Failed to build tools!"
+./build-tools.sh || error "Failed to build tools!"
+./enter-chroot.sh || error "Failed to enter chroot!"
 
 echo "Done!"
