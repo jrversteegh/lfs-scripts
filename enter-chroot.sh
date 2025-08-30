@@ -18,11 +18,14 @@ else
 fi 
 
 sudo cp -a chroot-*.sh $LFS/
+sudo chown root:root $LFS/chroot-*.sh
 sudo -E chroot "$LFS" /usr/bin/env -i \
-	HOME=/root \
-	TERM="$TERM" \
-	PS1='(lfs chroot) \u:\w\$ ' \
-	PATH=/usr/bin:/usr/sbin \
-	MAKEFLAGS="-j$(nproc)" \
-	TESTSUITEFLAGS="-j$(nproc)" \
-	/bin/bash --login
+  HOME=/root \
+  TERM="$TERM" \
+  PS1='(lfs chroot) \u:\w\$ ' \
+  PATH=/usr/bin:/usr/sbin \
+  MAKEFLAGS="-j$(nproc)" \
+  TESTSUITEFLAGS="-j$(nproc)" \
+  /bin/bash --login
+
+#  /bin/bash --login -c /chroot-build.sh

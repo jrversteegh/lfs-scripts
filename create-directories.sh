@@ -12,7 +12,7 @@ if [ ! -d $LFS/usr/bin ]; then
 
   sudo chown -v $uname $SOURCES
   sudo chown -v $uname $TOOLS
-  sudo chown -v $uname $LFS/{etc,var,usr}
+  sudo chown -v $uname $LFS/{etc,var,usr{,/*}}
   sudo chown -v $uname $LFS/usr/{bin,lib,sbin}
 fi
 
@@ -22,8 +22,6 @@ for i in bin lib sbin; do
   fi
 done
 
-for d in $LFS $LFS/usr; do
-  if [ ! -L $d/lib64 ]; then 
-    sudo ln -sv lib $d/lib64
-  fi
-done
+case $(uname -m) in
+  x86_64) sudo mkdir -pv $LFS/lib64; sudo chown -v $uname $LFS/lib64 ;;
+esac

@@ -5,7 +5,7 @@ ln -sv /proc/self/mounts /etc/mtab
 
 # Create /etc/hosts
 cat > /etc/hosts << EOF
-127.0.0.1 localhost 
+127.0.0.1 localhost $(hostname)
 ::1 localhost
 EOF
 

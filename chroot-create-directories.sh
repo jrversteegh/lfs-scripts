@@ -16,4 +16,5 @@ ln -sfv /run /var/run
 ln -sfv /run/lock /var/lock
 install -dv -m 0750 /root
 install -dv -m 1777 /tmp /var/tmp
-rm -f /lib64 /usr/lib64
+# /usr/lib64 should not exist
+test -d /usr/lib64 && exit 1

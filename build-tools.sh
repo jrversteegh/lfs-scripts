@@ -6,11 +6,24 @@ test -z $SOURCES && exit 1
 mkdir -p $TOOLS
 GCC=`ls -d $SOURCES/gcc*`
 PROCS="-j$(nproc)"
+BUILD=/tmp/build
+
+enter_build() {
+  rm -rf $BUILD && mkdir -p $BUILD && pushd $BUI LD
+}
+
+def_make_tools() {
+  make $PROCS && make install
+}
+
+def_make_lfs() {
+  make $PROCS && make DESTDIR=$LFS $1 install
+}
 
 # binutils
 if [ ! -f $TOOLS/bin/$LFS_TGT-as ]; then
   echo "Building Binutils"
-  rm -rf build && mkdir -p build && pushd build && \
+  enter_build && \
   $SOURCES/binutils*/configure \
     --prefix=$TOOLS \
     --target=$LFS_TGT \
@@ -19,8 +32,7 @@ if [ ! -f $TOOLS/bin/$LFS_TGT-as ]; then
     --disable-werror \
     --enable-new-dtags \
     --enable-default-hash-style=gnu \
-    && make $PROCS \
-    && make install || exit 1
+    && def_make_tools || exit 1
   popd
 fi
 
@@ -41,7 +53,7 @@ if [ ! -f $TOOLS/bin/$LFS_TGT-gcc ]; then
   esac
   popd
 
-  rm -rf build && mkdir -p build && pushd build && \
+  enter_build && \
   $GCC/configure \
     --prefix=$TOOLS \
     --target=$LFS_TGT \
@@ -62,8 +74,7 @@ if [ ! -f $TOOLS/bin/$LFS_TGT-gcc ]; then
     --disable-libvtv \
     --disable-libstdcxx \
     --enable-languages=c,c++ \
-    && make $PROCS \
-    && make install || exit 1
+    && def_make_tools || exit 1
   popd
 fi
 cat $GCC/gcc/limitx.h $GCC/gcc/glimits.h $GCC/gcc/limity.h > \
@@ -83,12 +94,18 @@ fi
 # LSB compliance
 if [ ! -L $LFS/lib/ld-lsb-x86-64.so.3 ]; then
   echo "Setup LSB compliance"
-  ln -sfv ld-linux-x86-64.so.2 $LFS/lib/ld-lsb-x86-64.so.3
+  case $(uname -m) in
+    i?86) ln -sfv ld-linux.so.2 $LFS/lib/ld-lsb.so.3
+      ;;
+    x86_64) ln -sfv ../lib/ld-linux-x86-64.so.2 $LFS/lib64
+            ln -sfv ../lib/ld-linux-x86-64.so.2 $LFS/lib64/ld-lsb-x86-64.so.3
+      ;;
+  esac
 fi
 
 # glibc
 if [ ! -f $LFS/usr/lib/libc.so ]; then
-  rm -rf build && mkdir -p build && pushd build && \
+  enter_build && \
   $SOURCES/glibc*/configure \
     --prefix=/usr \
     --host=$LFS_TGT \
@@ -97,8 +114,7 @@ if [ ! -f $LFS/usr/lib/libc.so ]; then
     --with-headers=$LFS/usr/include \
     --disable-nscd \
     libc_cv_slibdir=/usr/lib \
-    && make $PROCS \
-    && make DESTDIR=$LFS install || exit 1
+    && def_make_lfs || exit 1
   popd
   sed '/RTLDLIST=/s@/usr@@g' -i $LFS/usr/bin/ldd
 fi
@@ -110,9 +126,9 @@ readelf -l a.out | grep ld-linux || exit 3
 rm -v a.out
 
 # libstdc++
-if [ ! -f $LFS/usr/lib/libstdc++.a ]; then
+if [ ! -e $LFS/usr/lib/libstdc++.so ]; then
   echo "Building libstdc++"
-  rm -rf build && mkdir -p build && pushd build && \
+  enter_build && \
   $GCC/libstdc++-v3/configure \
     --prefix=/usr \
     --host=$LFS_TGT \
@@ -121,28 +137,26 @@ if [ ! -f $LFS/usr/lib/libstdc++.a ]; then
     --disable-nls \
     --disable-libstdcxx-pch \
     --with-gxx-include-dir=/tools/$LFS_TGT/include/c++/14.2.0 \
-    && make $PROCS \
-    && make DESTDIR=$LFS install || exit 1
+    && def_make_lfs || exit 1
   popd
 fi
 
 # M4
 if [ ! -f $LFS/usr/bin/m4 ]; then
   echo "Building M4"
-  rm -rf build && mkdir -p build && pushd build && \
+  enter_build && \
   $SOURCES/m4*/configure \
     --prefix=/usr \
     --host=$LFS_TGT \
     --build=$($SOURCES/m4*/config.guess) \
-    && make $PROCS \
-    && make DESTDIR=$LFS install || exit 1
+    && def_make_lfs || exit 1
   popd
 fi
 
 # Ncurses
 if [ ! -L $LFS/usr/lib/libncursesw.so ]; then
   echo "Building Ncurses"
-  rm -rf build && mkdir -p build && pushd build
+  enter_build
     rm -rf tic && mkdir -p tic && pushd tic && \
     $SOURCES/ncurses*/configure AWK=gawk \
     && make -C include \
@@ -161,8 +175,7 @@ if [ ! -L $LFS/usr/lib/libncursesw.so ]; then
     --without-ada \
     --disable-stripping \
     AWK=gawk \
-    && make $PROCS \
-    && make DESTDIR=$LFS TIC_PATH=$(pwd)/tic/progs/tic install || exit 1
+    && def_make_lfs TIC_PATH=$(pwd)/tic/progs/tic || exit 1
     ln -sv libncursesw.so $LFS/usr/lib/libncurses.so
     sed -e 's/^#if.*XOPEN.*$/#if 1/' -i $LFS/usr/include/curses.h || exit 2
   popd
@@ -171,7 +184,7 @@ fi
 # Bash
 if [ ! -f $LFS/usr/bin/bash ]; then
   echo "Building Bash"
-  rm -rf build && mkdir -p build && pushd build && \
+  enter_build && \
   $SOURCES/bash*/configure \
     --prefix=/usr \
     --host=$LFS_TGT \
@@ -191,7 +204,7 @@ if [ ! -f $LFS/usr/sbin/chroot ]; then
   && autoreconf -fv \
   && automake -af || exit 5
   popd
-  rm -rf build && mkdir -p build && pushd build && \
+  enter_build && \
   $SOURCES/coreutils*/configure \
     --prefix=/usr \
     --host=$LFS_TGT \
@@ -210,7 +223,7 @@ fi
 # Diffutils
 if [ ! -f $LFS/usr/bin/diff ]; then
   echo "Building Diffutils"
-  rm -rf build && mkdir -p build && pushd build && \
+  enter_build && \
   $SOURCES/diffutils*/configure \
     --prefix=/usr \
     --host=$LFS_TGT \
@@ -223,7 +236,7 @@ fi
 # File
 if [ ! -f $LFS/usr/bin/file ]; then
   echo "Building File"
-  rm -rf build && mkdir -p build && pushd build
+  enter_build
     rm -rf file && mkdir -p file && pushd file && \
     $SOURCES/file*/configure \
       --disable-bzlib \
@@ -245,7 +258,7 @@ fi
 # Findutils
 if [ ! -f $LFS/usr/bin/find ]; then
   echo "Building Find"
-  rm -rf build && mkdir -p build && pushd build && \
+  enter_build && \
   $SOURCES/findutils*/configure \
     --prefix=/usr \
     --host=$LFS_TGT \
@@ -262,7 +275,7 @@ if [ ! -f $LFS/usr/bin/gawk ]; then
   src=$(ls -d $SOURCES/gawk*)
   cp -a $src/Makefile.in $src/Makefile.in.orig
   sed -i 's/extras//' $src/Makefile.in
-  rm -rf build && mkdir -p build && pushd build && \
+  enter_build && \
   $src/configure \
     --prefix=/usr \
     --host=$LFS_TGT \
@@ -275,7 +288,7 @@ fi
 # grep
 if [ ! -f $LFS/usr/bin/grep ]; then
   echo "Building Grep"
-  rm -rf build && mkdir -p build && pushd build && \
+  enter_build && \
   $SOURCES/grep*/configure \
     --prefix=/usr \
     --host=$LFS_TGT \
@@ -288,7 +301,7 @@ fi
 # gzip
 if [ ! -f $LFS/usr/bin/gzip ]; then
   echo "Building Gzip"
-  rm -rf build && mkdir -p build && pushd build && \
+  enter_build && \
   $SOURCES/gzip*/configure \
     --prefix=/usr \
     --host=$LFS_TGT \
@@ -300,7 +313,7 @@ fi
 # Make
 if [ ! -f $LFS/usr/bin/make ]; then
   echo "Building Make"
-  rm -rf build && mkdir -p build && pushd build && \
+  enter_build && \
   $SOURCES/make*/configure \
     --prefix=/usr \
     --host=$LFS_TGT \
@@ -313,10 +326,10 @@ fi
 
 def_install() {
   pkg=$1
-  if [ ! -f $LFS/usr/bin/$pkg ]; then
+  if [ ! -x $LFS/usr/bin/$pkg ]; then
     echo "Building $pkg"
     src=$(ls -d $SOURCES/$pkg*)
-    rm -rf build && mkdir -p build && pushd build && \
+    enter_build && \
     $src/configure \
       --prefix=/usr \
       --host=$LFS_TGT \
@@ -337,9 +350,9 @@ def_install sed
 def_install tar
 
 # Xz
-if [ ! -f $LFS/usr/bin/xz ]; then
+if [ ! -x $LFS/usr/bin/xz ]; then
   echo "Building Xz"
-  rm -rf build && mkdir -p build && pushd build && \
+  enter_build && \
   $SOURCES/xz*/configure \
     --prefix=/usr \
     --host=$LFS_TGT \
@@ -353,12 +366,12 @@ if [ ! -f $LFS/usr/bin/xz ]; then
 fi
 
 # Binutils
-if [ ! -f $LFS/usr/bin/as ]; then
+if [ ! -x $LFS/usr/bin/as ]; then
   echo "Building Binutils"
   src=$(ls -d $SOURCES/binutils*)
   cp -a $src/ltmain.sh $src/ltmain.sh.orig
   sed '6031s/$add_dir//' -i $src/ltmain.sh
-  rm -rf build && mkdir -p build && pushd build && \
+  enter_build && \
   $src/configure \
     --prefix=/usr \
     --host=$LFS_TGT \
@@ -377,14 +390,14 @@ if [ ! -f $LFS/usr/bin/as ]; then
 fi
 
 # gcc pass 2
-if [ ! -f $LFS/usr/bin/gcc ]; then
+if [ ! -x $LFS/usr/bin/gcc ]; then
   echo "Building Gcc pass 2"
   src=$(ls -d $SOURCES/gcc*)
   cp -a $src/libgcc/Makefile.in $src/libgcc/Makefile.in.orig
   cp -a $src/libstdc++-v3/include/Makefile.in $src/libstdc++-v3/include/Makefile.in.orig
   sed '/thread_header =/s/@.*@/gthr-posix.h/' \
     -i libgcc/Makefile.in libstdc++-v3/include/Makefile.in
-  rm -rf build && mkdir -p build && pushd build && \
+  enter_build && \
   $src/configure \
     --build=$($src/config.guess) \
     --host=$LFS_TGT \
