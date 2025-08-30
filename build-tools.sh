@@ -9,7 +9,7 @@ PROCS="-j$(nproc)"
 BUILD=/tmp/build
 
 enter_build() {
-  rm -rf $BUILD && mkdir -p $BUILD && pushd $BUI LD
+  rm -rf $BUILD && mkdir -p $BUILD && pushd $BUILD
 }
 
 def_make_tools() {
