@@ -313,8 +313,8 @@ fi
 
 def_install() {
   pkg=$1
-  echo "Building $pkg"
   if [ ! -f $LFS/usr/bin/$pkg ]; then
+    echo "Building $pkg"
     src=$(ls -d $SOURCES/$pkg*)
     rm -rf build && mkdir -p build && pushd build && \
     $src/configure \
@@ -345,7 +345,7 @@ if [ ! -f $LFS/usr/bin/xz ]; then
     --host=$LFS_TGT \
     --build=$($SOURCES/xz*/build-aux/config.guess) \
     --disable-static \
-    --docdir=/usr/share/doc/$(basename $SOURCES/xz*)
+    --docdir=/usr/share/doc/$(basename $SOURCES/xz*) \
     && make $PROCS \
     && make DESTDIR=$LFS install || exit 1
   popd
