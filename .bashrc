@@ -36,9 +36,9 @@ alias ll='ls -l'
 alias la='ls -lA'
 set +h
 umask 022
-#LFS=/tmp/lfs
-#mkdir -p $LFS
-LFS=/mnt/lfs
+LFS=/tmp/lfs
+mkdir -p $LFS
+#LFS=/mnt/lfs
 SOURCES=$LFS/sources
 TOOLS=$LFS/tools
 SANDBOX=/mnt/sandbox
