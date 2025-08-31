@@ -408,6 +408,8 @@ if [ -f /.tmp-gcc ]; then
   ln -sv gcc.1 /usr/share/man/man1/cc.1
   ln -sfv ../../libexec/gcc/$(gcc -dumpmachine)/14.2.0/liblto_plugin.so /usr/lib/bfd-plugins/
   rm -f /.tmp-gcc
+  # The gcc build also builds libstdc++
+  rm -f /.tmp-libstdc++
 fi
 
 if [ -f /.tmp-ncurses ]; then
