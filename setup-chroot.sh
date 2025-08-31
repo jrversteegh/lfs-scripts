@@ -4,7 +4,7 @@ sudo -E test -z $LFS && exit 1
 
 uname=`id -un`
 
-sudo -E chown --from $uname -R root:root $LFS/{usr,lib,var,etc,bin,sbin} || exit 2
+sudo -E chown --from $uname -R root:root $LFS/{usr,lib,var,etc,bin,sbin,lib64} || exit 2
 sudo -E mkdir -pv $LFS/{dev,proc,sys,run} || exit 3
 mountpoint -q $LFS/dev || sudo -E mount -v --bind /dev $LFS/dev || exit 4
 mountpoint -q $LFS/dev/pts || sudo -E mount -vt devpts devpts -o gid=5,mode=0620 $LFS/dev/pts || exit 5

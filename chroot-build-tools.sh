@@ -61,12 +61,12 @@ if [ ! -L /usr/bin/python3 ]; then
     --without-ensurepip
 fi
 
-if [ ! -x /usr/bin/texinfo ]; then
+if [ ! -x /usr/bin/texi2any ]; then
   build_tool texinfo \
     --prefix=/usr
 fi
 
-if [ ! -x /usr/bin/blkid ]; then
+if [ ! -x /usr/sbin/blkid ]; then
   mkdir -pv /var/lib/hwclock
   util_linux_src=$(ls -d $SOURCES/util-linux*)
   util_linux_pkg=$(basename $util_linux_src)
