@@ -26,6 +26,7 @@ if [ ! -f $LFS/usr/bin/m4 ]; then
     --build=$($SOURCES/m4*/config.guess) \
     && def_make_lfs || exit 1
   popd
+  touch $LFS/.tmp-m4
 fi
 
 # Ncurses
@@ -54,6 +55,7 @@ if [ ! -L $LFS/usr/lib/libncursesw.so ]; then
     ln -sv libncursesw.so $LFS/usr/lib/libncurses.so
     sed -e 's/^#if.*XOPEN.*$/#if 1/' -i $LFS/usr/include/curses.h || exit 2
   popd
+  touch $LFS/.tmp-ncurses
 fi
 
 # Bash
@@ -69,6 +71,7 @@ if [ ! -f $LFS/usr/bin/bash ]; then
     && make DESTDIR=$LFS install || exit 1
   ln -sv bash $LFS/bin/sh
   popd
+  touch $LFS/.tmp-bash
 fi
 
 # Coreutils
@@ -93,6 +96,7 @@ if [ ! -f $LFS/usr/sbin/chroot ]; then
   mv -v $LFS/usr/share/man/man1/chroot.1 $LFS/usr/share/man/man8/chroot.8 || exit 3
   sed -i 's/"1"/"i"/' $LFS/usr/share/man/man8/chroot.8 || exit 4
   popd
+  touch $LFS/.tmp-coreutils
 fi
 
 # Diffutils
@@ -106,6 +110,7 @@ if [ ! -f $LFS/usr/bin/diff ]; then
     && make $PROCS \
     && make DESTDIR=$LFS install || exit 1
   popd
+  touch $LFS/.tmp-diffutils
 fi
 
 # File
@@ -128,6 +133,7 @@ if [ ! -f $LFS/usr/bin/file ]; then
     && make DESTDIR=$LFS install || exit 1
   rm -v $LFS/usr/lib/libmagic.la
   popd
+  touch $LFS/.tmp-file
 fi
 
 # Findutils
@@ -142,6 +148,7 @@ if [ ! -f $LFS/usr/bin/find ]; then
     && make $PROCS \
     && make DESTDIR=$LFS install || exit 1
   popd
+  touch $LFS/.tmp-findutils
 fi
 
 # Gawk
@@ -158,6 +165,7 @@ if [ ! -f $LFS/usr/bin/gawk ]; then
     && make $PROCS \
     && make DESTDIR=$LFS install || exit 1
   popd
+  touch $LFS/.tmp-gawk
 fi
 
 # grep
@@ -171,6 +179,7 @@ if [ ! -f $LFS/usr/bin/grep ]; then
     && make $PROCS \
     && make DESTDIR=$LFS install || exit 1
   popd
+  touch $LFS/.tmp-grep
 fi
 
 # gzip
@@ -183,6 +192,7 @@ if [ ! -f $LFS/usr/bin/gzip ]; then
     && make $PROCS \
     && make DESTDIR=$LFS install || exit 1
   popd
+  touch $LFS/.tmp-gzip
 fi
 
 # Make
@@ -197,6 +207,7 @@ if [ ! -f $LFS/usr/bin/make ]; then
     && make $PROCS \
     && make DESTDIR=$LFS install || exit 1
   popd
+  touch $LFS/.tmp-make
 fi
 
 def_install() {
@@ -212,6 +223,7 @@ def_install() {
       && make $PROCS \
       && make DESTDIR=$LFS install || exit 1
     popd
+    touch $LFS/.tmp-$pkg
   fi
 }
 
@@ -237,6 +249,7 @@ if [ ! -x $LFS/usr/bin/xz ]; then
     && make $PROCS \
     && make DESTDIR=$LFS install || exit 1
   popd
+  touch $LFS/.tmp-xz
   rm -v $LFS/usr/lib/liblzma.la
 fi
 
@@ -261,6 +274,7 @@ if [ ! -x $LFS/usr/bin/as ]; then
     && make $PROCS \
     && make DESTDIR=$LFS install || exit 1
   popd
+  touch $LFS/.tmp-binutils
   rm -v $LFS/usr/lib/lib{bfd,ctf,ctf-nobfd,opcodes,sframe}.{a,la}
 fi
 
@@ -294,5 +308,6 @@ if [ ! -x $LFS/usr/bin/gcc ]; then
     && make $PROCS \
     && make DESTDIR=$LFS install || exit 1
   popd
+  touch $LFS/.tmp-gcc
   ln -sv gcc $LFS/usr/bin/cc
 fi

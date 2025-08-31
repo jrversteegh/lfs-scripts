@@ -32,7 +32,22 @@ echo
 echo "Apply remaining patches"
 ./apply-patches2.sh || error "Failed to apply patches!"
 echo
-echo "Enter chroot..."
-./enter-chroot.sh || error "Failed to enter chroot!"
+echo "Setup chroot..."
+./setup-chroot.sh || error "Failed to setup chroot!"
+echo
+echo "Create chroot directories..."
+./enter-chroot.sh chroot-create-directories.sh || error "Failed to create chroot directories!"
+echo
+echo "Create chroot files..."
+./enter-chroot.sh chroot-create-files.sh || error "Failed to create chroot files!"
+echo
+echo "Build chroot tools..."
+./enter-chroot.sh chroot-build-tools.sh || error "Failed to build chroot tools!"
+echo
+echo "Cleanup chroot..."
+./enter-chroot.sh chroot-cleanup.sh || error "Failed to clean up chroot!"
+echo
+#echo "Build chroot packages..."
+#./enter-chroot.sh chroot-build-packages.sh || error "Failed to build chroot packages!"
 
 echo "Done!"

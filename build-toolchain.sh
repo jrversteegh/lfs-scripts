@@ -117,6 +117,7 @@ if [ ! -f $LFS/usr/lib/libc.so ]; then
     libc_cv_slibdir=/usr/lib \
     && def_make_lfs || exit 1
   popd
+  touch $LFS/.tmp-glibc
   sed '/RTLDLIST=/s@/usr@@g' -i $LFS/usr/bin/ldd
 fi
 
@@ -140,4 +141,5 @@ if [ ! -e $LFS/usr/lib/libstdc++.so ]; then
     --with-gxx-include-dir=/tools/$LFS_TGT/include/c++/14.2.0 \
     && def_make_lfs || exit 1
   popd
+  touch $LFS/.tmp-libstdc++
 fi

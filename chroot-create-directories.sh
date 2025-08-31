@@ -18,3 +18,4 @@ install -dv -m 0750 /root
 install -dv -m 1777 /tmp /var/tmp
 # /usr/lib64 should not exist
 test -d /usr/lib64 && exit 1
+exit 0
