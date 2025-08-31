@@ -44,8 +44,8 @@ echo
 echo "Build chroot tools..."
 ./enter-chroot.sh chroot-build-tools.sh || error "Failed to build chroot tools!"
 echo
-echo "Cleanup chroot..."
-./enter-chroot.sh chroot-cleanup.sh || error "Failed to clean up chroot!"
+echo "Cleanup chroot 1..."
+./enter-chroot.sh chroot-cleanup1.sh || error "Failed to clean up chroot 1!"
 echo
 echo "Build chroot packages 1..."
 ./enter-chroot.sh chroot-build-packages1.sh || error "Failed to build chroot packages 1!"
@@ -55,5 +55,11 @@ echo "Build chroot packages 2..."
 echo
 echo "Build chroot packages 3..."
 ./enter-chroot.sh chroot-build-packages3.sh || error "Failed to build chroot packages 3!"
+echo
+echo "Strip chroot binaries..."
+./enter-chroot.sh chroot-strip.sh || error "Failed to strip chroot binaries!"
+echo
+echo "Cleanup chroot 2..."
+./enter-chroot.sh chroot-cleanup2.sh || error "Failed to clean up chroot 2!"
 
 echo "Done!"
