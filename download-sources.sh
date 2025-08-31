@@ -12,12 +12,10 @@ chmod -v a+wt $SOURCES
 
 pushd $SOURCES
 
-if [ ! -f $PACKAGES ]; then
-  wget $MIRROR/$LFSPATH/$PACKAGES || exit 1
-fi
-
 if [ ! -d $VERSION ]; then
+  wget $MIRROR/$LFSPATH/$PACKAGES || exit 1
   tar -xf $PACKAGES || exit 2
+  rm -f $PACKAGES
 fi
 
 unpack_sources() {
