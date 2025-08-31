@@ -409,3 +409,25 @@ if [ -f /.tmp-gcc ]; then
   ln -sfv ../../libexec/gcc/$(gcc -dumpmachine)/14.2.0/liblto_plugin.so /usr/lib/bfd-plugins/
   rm -f /.tmp-gcc
 fi
+
+if [ -f /.tmp-ncurses ]; then
+  ncursessrc=$(ls -d $SOURCES/ncurses*)
+  pkgname=$(basename $ncursessrc)
+  test -z $pkgname && exit 2
+  EXTRA_POST_INSTALL_COMMANDS="cp -v -R $ncursessrc/doc -T /usr/share/doc/$pkgname"
+  build_package_usr ncurses \
+    --mandir=/usr/share/man \
+    --with-shared \
+    --without-debug \
+    --without-normal \
+    --with-cxx-shared \
+    --enable-pc-files \
+    --with-pkg-config-libdir=/usr/lib/pkgconfig
+  for lib in ncurses form panel menu ; do
+    ln -sfv lib${lib}w.so /usr/lib/lib${lib}.so
+    ln -sfv ${lib}w.pc /usr/lib/pkgconfig/${lib}.pc
+  done
+  ln -sfv libncursesw.so /usr/lib/libcurses.so
+  rm -f /.tmp-ncurses
+fi
+EXTRA_POST_INSTALL_COMMANDS=
