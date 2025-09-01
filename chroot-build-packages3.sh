@@ -388,7 +388,7 @@ EOF
 fi
 
 python_site_packages=$(ls -d /usr/lib/python3*/site-packages)
-markupsafedir=$python_site_packages/MarkupSafe*.distinfo
+markupsafedir=$(ls -d $python_site_packages/MarkupSafe*.distinfo)
 if [ -z $markupsafedir ]; then
   pushd $SOURCES/markupsafe* || exit
   pip3 wheel -w dist --no-cache-dir --no-build-isolation --no-deps $PWD
@@ -396,7 +396,7 @@ if [ -z $markupsafedir ]; then
   popd
 fi
 
-jinja2dir=$python_site_packages/Jinja2*.distinfo
+jinja2dir=$(ls -d $python_site_packages/Jinja2*.distinfo)
 if [ -z $jinja2dir ]; then
   pushd $SOURCES/jinja2* || exit
   pip3 wheel -w dist --no-cache-dir --no-build-isolation --no-deps $PWD
