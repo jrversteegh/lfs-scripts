@@ -61,5 +61,8 @@ echo "Strip chroot binaries..."
 echo
 echo "Cleanup chroot 2..."
 ./enter-chroot.sh chroot-cleanup2.sh || error "Failed to clean up chroot 2!"
+echo
+echo "Configure chroot..."
+./enter-chroot.sh chroot-configure.sh || error "Failed to configure chroot!"
 
 echo "Done!"
