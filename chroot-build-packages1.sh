@@ -235,7 +235,7 @@ if [ -f /.tmp-m4 ]; then
 fi
 
 if [ ! -x /usr/bin/bc ]; then
-  CC=gcc build_package_usr bc-G -O3 -r
+  CC=gcc build_package_usr bc -G -O3 -r
 fi
 
 if [ ! -L /usr/bin/lex ]; then
