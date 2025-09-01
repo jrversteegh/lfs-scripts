@@ -64,5 +64,11 @@ echo "Cleanup chroot 2..."
 echo
 echo "Configure chroot..."
 ./enter-chroot.sh chroot-configure.sh || error "Failed to configure chroot!"
+echo
+echo "Prepare for kernel build..."
+./prepare-kernel-build.sh || error "Failed to prepare kernel build!"
+echo
+echo "Build kernel chroot..."
+./enter-chroot.sh chroot-build-kernel.sh || error "Failed to build kernel chroot!"
 
 echo "Done!"
