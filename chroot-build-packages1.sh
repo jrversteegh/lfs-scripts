@@ -57,12 +57,10 @@ build_package_usr_nostatic_docdir() {
 }
 
 
-if [ ! -d /usr/share/man/man3 ]; then
-  pushd $SOURCES/man-pages* \
-  && rm -fv man3/crypt* \
-  && make -R GIT=false prefix=/usr install || exit 1
-  popd
-fi
+pushd $SOURCES/man-pages* \
+&& rm -fv man3/crypt* \
+&& make -R GIT=false prefix=/usr install || exit 1
+popd
 
 if [ ! -f /etc/protocols ]; then
   pushd $SOURCES/iana-etc* \
@@ -110,6 +108,7 @@ if [ -f /.tmp-glibc ]; then
   localedef -i ja_JP -f EUC-JP ja_JP
   localedef -i ja_JP -f SHIFT_JIS ja_JP.SJIS 2> /dev/null || true
   localedef -i ja_JP -f UTF-8 ja_JP.UTF-8
+  localedef -i nl_NL -f UTF-8 nl_NL.UTF-8
   localedef -i nl_NL@euro -f ISO-8859-15 nl_NL@euro
   localedef -i ru_RU -f KOI8-R ru_RU.KOI8-R
   localedef -i ru_RU -f UTF-8 ru_RU.UTF-8
