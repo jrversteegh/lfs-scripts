@@ -1,6 +1,6 @@
 #!/bin/sh
 
-cat > /etc/locale.conf << EOF
+cat > /etc/locale.conf << "EOF"
 LANG=en_US.UTF-8
 LC_NUMERIC="en_US.UTF-8"
 LC_TIME="nl_NL.UTF-8"
@@ -13,7 +13,7 @@ LC_MEASUREMENT="nl_NL.UTF-8"
 LC_IDENTIFICATION="nl_NL.UTF-8"
 EOF
 
-cat > /etc/profile << EOF
+cat > /etc/profile << "EOF"
 for i in $(locale); do
   unset ${i%=*}
 done
@@ -22,7 +22,6 @@ if [[ "$TERM" = linux ]]; then
   export LANG=C.UTF-8
 else
   source /etc/locale.conf
-
   for i in $(locale); do
     key=${i%=*}
     if [[ -v $key ]]; then
@@ -30,9 +29,18 @@ else
     fi
   done
 fi
+
+if [ -d /etc/profile.d ]; then
+  for i in /etc/profile.d/*.sh; do
+    if [ -r $i ]; then
+      . $i
+    fi
+  done
+  unset i
+fi
 EOF
 
-cat > /etc/inputrc << EOF
+cat > /etc/inputrc << "EOF"
 # Allow the command prompt to wrap to the next line
 set horizontal-scroll-mode Off
 
@@ -87,3 +95,14 @@ cat > /etc/systemd/coredump.conf.d/maxuse.conf << EOF
 [Coredump]
 MaxUse=2G
 EOF
+
+echo 12.3-systemd > /etc/lfs-release
+
+cat > /etc/lsb-release << EOF
+DISTRIB_ID="Linux From Scratch"
+DISTRIB_RELEASE="12.3-systemd"
+DISTRIB_CODENAME="Jaap Versteegh"
+DISTRIB_DESCRIPTION="Linux From Scratch"
+EOF
+
+passwd root
